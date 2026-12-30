@@ -1,6 +1,7 @@
 # `langextract-core`
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25780870.svg)](https://doi.org/10.5281/zenodo.25780870)
 [![Rust](https://img.shields.io/badge/Rust-zero%20unsafe-orange.svg)](#architecture)
 [![PyPI downloads](https://img.shields.io/pypi/dm/langextract-core.svg)](https://pypi.org/project/langextract-core/)
 [![Crates.io downloads](https://img.shields.io/crates/d/langextract-core.svg)](https://crates.io/crates/langextract-core)
