@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "langextract-core"
-version = "0.3.0"
+version = "0.4.0"
 description = "150x faster zero-unsafe Rust grounding, chunking, and multilingual alignment engine for google/langextract"
 readme = "README.md"
 requires-python = ">=3.8"

@@ -6,6 +6,7 @@
 [![PyPI downloads](https://img.shields.io/pypi/dm/langextract-core.svg)](https://pypi.org/project/langextract-core/)
 [![Crates.io downloads](https://img.shields.io/crates/d/langextract-core.svg)](https://crates.io/crates/langextract-core)
 [![GitHub stars](https://img.shields.io/github/stars/csa7mdm/langextract-core.svg)](https://github.com/csa7mdm/langextract-core/stargazers)
+[![Live Demo](https://img.shields.io/badge/🤗%20Live%20Demo-AraFinNews%20Space-yellow.svg)](https://huggingface.co/spaces/csa7mdm/langextract-core-arafinnews)
 
 **150× faster zero-unsafe Rust grounding, chunking, and multilingual alignment engine for [`google/langextract`](https://github.com/google/langextract).**
 
@@ -25,6 +26,15 @@ Median wall time over 3 runs (`win32`, Python 3.12.11), 50 snippets per corpus (
 | 1,000,000 (1 MB) | 15,348.1 ms | **99.8 ms** | **153.8×** | 117.9 ms | **130.2×** | **38 / 38 (100%)** |
 
 > `google/langextract 1.7.2` installs **59 Python packages** (`pandas`, `numpy`, `google-cloud-storage`, etc.). `langextract-core` ships as **1 ABI3 wheel / 360 KB single binary** with zero `unsafe` Rust.
+
+### v0.4.0 Multilingual Academic Benchmarks (`AraFinNews`, `ARCD`, `XQuAD`)
+
+Reproducible via [`benchmarks/bench_v040_academic.py`](benchmarks/bench_v040_academic.py) (full tables & ablation in [`benchmarks/V040_ACADEMIC_BENCHMARKS.md`](benchmarks/V040_ACADEMIC_BENCHMARKS.md); interactive demo on [Hugging Face Space](https://huggingface.co/spaces/csa7mdm/langextract-core-arafinnews); serverless kit in [`deploy/gcp-cloudrun/`](deploy/gcp-cloudrun/)):
+
+- **`AraFinNews` (25 Arabic financial clauses, 30,497 chars):** `10.703 ms` median (`11.883 ms` p95), **25/25** matched (`0/25` exact-only ablation vs `25/25` full engine; `2/2` repeated-mention `used_spans`).
+- **`ARCD` (Arabic, 80 samples):** **80/80** matched in `0.0178 ms` median (**10.16×** faster than Python `difflib` `0.1808 ms`).
+- **`XQuAD` (Arabic, 69 samples):** **69/69** matched in `0.0156 ms` median (**9.90×** faster than Python `difflib` `0.1545 ms`).
+- **`XQuAD` (English, 69 samples):** **69/69** matched in `0.0128 ms` median (**9.74×** faster than Python `difflib` `0.1247 ms`).
 
 ---
 

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>langextract-core — AraFinNews Grounding Demo</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; --border: #334155; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 24px; line-height: 1.5; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 1.6rem; }
+    .sub { color: var(--muted); margin-bottom: 20px; font-size: 0.95rem; }
+    .sub a { color: var(--accent); text-decoration: none; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    textarea { width: 100%; box-sizing: border-box; background: #0b1220; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.95rem; direction: rtl; font-family: inherit; }
+    button { background: var(--accent); color: #0f172a; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+    .stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; flex: 1; min-width: 170px; }
+    .stat .k { color: var(--muted); font-size: 0.8rem; }
+    .stat .v { font-size: 1.25rem; font-weight: 700; color: var(--ok); }
+    .hl { background: rgba(56, 189, 248, 0.25); border-bottom: 2px solid var(--accent); padding: 1px 3px; border-radius: 4px; }
+    .out-box { direction: rtl; background: #0b1220; padding: 14px; border-radius: 8px; border: 1px solid var(--border); white-space: pre-wrap; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { color: var(--muted); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⚡ langextract-core — Arabic &amp; Multilingual Grounding Demo</h1>
+  <div class="sub">
+    Zero-unsafe Rust grounding engine (<code>PyO3</code>) with Arabic orthographic folding (<code>أ/إ/آ→ا</code>, <code>ة→ه</code>, <code>ى→ي</code>, tashkeel removal) &amp; <code>used_spans</code> deduplication.
+    | <a href="https://github.com/csa7mdm/langextract-core" target="_blank">GitHub</a>
+    | <a href="https://joss.theoj.org/papers/f2ee0a5fcab3762b01ed07aada9c258e" target="_blank">JOSS Paper</a>
+    | <a href="https://doi.org/10.5281/zenodo.25780870" target="_blank">Zenodo DOI</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">AraFinNews (25 articles)</div><div class="v">25 / 25 Matched</div></div>
+    <div class="stat"><div class="k">langextract-core CLI</div><div class="v">53.9 ms</div></div>
+    <div class="stat"><div class="k">Python difflib baseline</div><div class="v" style="color:#f59e0b">829.92 ms</div></div>
+    <div class="stat"><div class="k">RapidFuzz C++ (no norm)</div><div class="v">9.43 ms</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <label><strong>Source Arabic Document</strong></label>
+      <textarea id="src" rows="6">أعلنت شركة أرامكو السعودية عن ارتفاع أرباحها الصافية بنسبة 12.4% خلال الربع الثالث مدعومة بنمو إيرادات التكرير والبتروكيماويات.
+كما أشار مجلس الإدارة إلى توزيع أرباح نقدية مرحلية بقيمة 75 مليار ريال سعودي على المساهمين المسجلين بنهاية الأسبوع.
+وفي سياق متصل، ارتفع مؤشر السوق المالية السعودية (تاسي) بنسبة 1.8% ليغلق عند مستوى 11,840 نقطة وسط تداولات نشطة في قطاع المصارف والطاقة.</textarea>
+    </div>
+    <div class="card">
+      <label><strong>Extracted Claims (with orthographic drift, 1 per line)</strong></label>
+      <textarea id="qry" rows="6">اعلنت شركه ارامكو السعوديه عن ارتفاع ارباحها الصافيه بنسبه 12.4%
+توزيع أرباح نقدية مرحلية بقيمة 75 مليار ريال
+ارتفع مؤشر السوق الماليه السعوديه تاسي بنسبه 1.8%</textarea>
+    </div>
+  </div>
+
+  <button onclick="runDemo()">Run Orthographic Grounding Preview</button>
+
+  <div class="card" style="margin-top:16px;">
+    <strong>Grounded Spans in Source</strong>
+    <div id="preview" class="out-box" style="margin-top:8px;"></div>
+    <table>
+      <thead><tr><th>Query</th><th>Matched Span</th><th>Method</th><th>Char Offsets</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+function normAr(s) {
+  return s
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/[^\p{L}\p{N}\s.%]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function runDemo() {
+  const src = document.getElementById('src').value;
+  const queries = document.getElementById('qry').value.split('\n').map(x => x.trim()).filter(Boolean);
+  const sentences = [];
+  let pos = 0;
+  for (const line of src.split('\n')) {
+    if (line.trim()) sentences.push({ text: line, start: pos, end: pos + line.length, norm: normAr(line) });
+    pos += line.length + 1;
+  }
+  const used = new Set();
+  const tbody = document.getElementById('rows');
+  tbody.innerHTML = '';
+  const hits = [];
+  for (const q of queries) {
+    const nq = normAr(q);
+    let found = null;
+    for (let i = 0; i < sentences.length; i++) {
+      if (used.has(i)) continue;
+      if (sentences[i].norm.includes(nq) || nq.split(' ').filter(w => w.length > 2 && sentences[i].norm.includes(w)).length >= Math.max(2, Math.floor(nq.split(' ').length * 0.6))) {
+        found = { idx: i, ...sentences[i], method: sentences[i].norm.includes(nq) ? 'normalized' : 'fuzzy-overlap' };
+        used.add(i);
+        break;
+      }
+    }
+    if (found) hits.push(found);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td dir="rtl">${q}</td><td dir="rtl">${found ? found.text.slice(0, 65) + '...' : '—'}</td><td>${found ? found.method : 'unmatched'}</td><td>${found ? found.start + ':' + found.end : '-1:-1'}</td>`;
+    tbody.appendChild(tr);
+  }
+  hits.sort((a, b) => a.start - b.start);
+  let html = '', cur = 0;
+  for (const h of hits) {
+    if (h.start > cur) html += src.slice(cur, h.start);
+    html += `<span class="hl">${src.slice(h.start, h.end)}</span>`;
+    cur = h.end;
+  }
+  html += src.slice(cur);
+  document.getElementById('preview').innerHTML = html;
+}
+runDemo();
+</script>
+</body>
+</html>

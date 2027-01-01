@@ -4,5 +4,6 @@ __pycache__/
 *.pyc
 *.pyd
 *.so
+*.pdb
 .venv/
 uv.lock

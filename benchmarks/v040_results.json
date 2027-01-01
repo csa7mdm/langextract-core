@@ -1,0 +1,49 @@
+{
+  "version": "0.4.0",
+  "arafinnews": {
+    "corpus_chars": 30497,
+    "queries": 25,
+    "pyo3_median_ms": 10.703,
+    "pyo3_p95_ms": 11.883,
+    "pyo3_min_ms": 10.485,
+    "pyo3_matched": 25,
+    "methods": {
+      "fuzzy": 25
+    },
+    "ablation_exact_only_matched": 0,
+    "ablation_fuzzy_norm_matched": 25,
+    "ablation_repeated_mentions_distinct_spans": 2
+  },
+  "qa_datasets": [
+    {
+      "name": "ARCD (Arabic)",
+      "samples": 80,
+      "rust_matched": 80,
+      "rust_median_ms": 0.0178,
+      "rapidfuzz_matched": 80,
+      "rapidfuzz_median_ms": 0.0141,
+      "difflib_matched": 80,
+      "difflib_median_ms": 0.1808
+    },
+    {
+      "name": "XQuAD (Arabic)",
+      "samples": 69,
+      "rust_matched": 69,
+      "rust_median_ms": 0.0156,
+      "rapidfuzz_matched": 69,
+      "rapidfuzz_median_ms": 0.0148,
+      "difflib_matched": 69,
+      "difflib_median_ms": 0.1545
+    },
+    {
+      "name": "XQuAD (English)",
+      "samples": 69,
+      "rust_matched": 69,
+      "rust_median_ms": 0.0128,
+      "rapidfuzz_matched": 69,
+      "rapidfuzz_median_ms": 0.0093,
+      "difflib_matched": 69,
+      "difflib_median_ms": 0.1247
+    }
+  ]
+}
